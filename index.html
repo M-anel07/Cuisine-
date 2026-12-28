@@ -20,7 +20,7 @@ label.item,.step{display:flex;gap:12px;background:var(--card);border:1px solid v
 input{width:22px;height:22px;accent-color:var(--accent);flex:none}
 input:checked+.txt{color:var(--muted);text-decoration:line-through}
 .step{display:block}svg{display:block;width:100%;margin:8px 0;color:var(--text)}svg text{fill:currentColor;font-size:13px}.step label.item{margin:8px 0 0}.time{font:600 28px ui-monospace,monospace;flex:1}
-.txt{flex:1}img.ico{width:72px;height:72px;object-fit:cover;border-radius:10px;display:block}small{display:block;color:var(--muted)}svg.ico{width:64px;height:64px;margin:0;flex:none}label.item{align-items:center}.done{border-color:var(--accent);border-width:2px}
+.txt{flex:1}small{display:block;color:var(--muted)}svg.ico{width:64px;height:64px;margin:0;flex:none}label.item{align-items:center}.done{border-color:var(--accent);border-width:2px}
 p{margin:6px 0}.muted{color:var(--muted);font-size:14px}
 nav{position:fixed;inset:auto 0 0;display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
 nav button{flex:1}
@@ -72,17 +72,6 @@ chicken:P("M10 34q4-20 28-20 16 2 12 18-10 18-28 16T10 34z",CHICK,2),
 eggs:E(20,32,12,17,EGG)+E(41,34,12,17,EGG),
 onion:[20,30,40].map((x,i)=>P(`M${x} 54V${14+i*4}`,"none",6).replace("currentColor",GREEN)+P(`M${x} 54v-12`,"none",6).replace("currentColor","#f1efd9")).join(""),
 nori:P("M14 10h32v40H14z","#24402c",2)};
-
-// photos Wikipédia (le dessin reste si la photo ne charge pas)
-const wiki={noodles:"Chinese_noodles",cube:"Bouillon_cube",soy:"Soy_sauce",miso:"Miso",sugar:"Sugar",garlic:"Garlic",sesameoil:"Sesame_oil",chicken:"Chicken_as_food",honey:"Honey",garlicpowder:"Garlic_powder",oil:"Sunflower_oil",eggs:"Egg_as_food",onion:"Scallion",seeds:"Sesame",chili:"Chili_powder",nori:"Nori"};
-const cache={};
-const photos=()=>document.querySelectorAll("[data-img]").forEach(async el=>{
- const k=el.dataset.img;
- try{
-  cache[k]??=fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+wiki[k]).then(r=>r.json()).then(j=>j.thumbnail.source);
-  const img=new Image();img.className="ico";img.alt="";img.onload=()=>el.replaceChildren(img);img.src=await cache[k];
- }catch{}
-});
 
 // mini-dessins des étapes
 const bowl=c=>svg(P("M70 50h160q-8 85-80 85T70 50z","#fff")+c,"bol");
@@ -143,8 +132,7 @@ function render(){
  $("nav").innerHTML=["Courses","Préparation","Recette"].map((t,i)=>`<button class="${i==s.tab?"on":""}" data-tab="${i}">${t}</button>`).join("");
  if(s.tab==0){
   const missing=all.filter(x=>!s.have[x[0]]).length;
-  $("view").innerHTML=`<p class="muted">Coche ce que tu as déjà. Reste à acheter : ${missing}.</p>`+[...new Set(all.map(x=>x[3]))].map(c=>`<h2>${c}</h2>`+all.filter(x=>x[3]==c).map(x=>check("have",x[0],`<b>${qty(x)}</b><small>${x[5]}</small>`,`<span ${wiki[x[4]]?`data-img="${x[4]}"`:""}>${box(icons[x[4]])}</span>`)).join("")).join("")+`<p><button data-reset>Tout décocher</button></p><p class="muted">Photos : Wikipédia.</p>`;
-  photos();
+  $("view").innerHTML=`<p class="muted">Coche ce que tu as déjà. Reste à acheter : ${missing}.</p>`+[...new Set(all.map(x=>x[3]))].map(c=>`<h2>${c}</h2>`+all.filter(x=>x[3]==c).map(x=>check("have",x[0],`<b>${qty(x)}</b><small>${x[5]}</small>`,box(icons[x[4]]))).join("")).join("")+`<p><button data-reset>Tout décocher</button></p>`;
  }else if(s.tab==1){
   $("view").innerHTML="<h2>À préparer avant de cuisiner</h2>"+prep().map(([t,d,art],i)=>`<div class="step"><h2 style="margin-top:0">${i+1}. ${t}</h2>${art}<p>${d}</p>${check("prep",i,"C'est fait")}</div>`).join("");
  }else{
