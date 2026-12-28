@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mon ramen</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mon ramen">
+<meta name="claude:search" content="Recette de ramen maison au poulet caramélisé et œufs mollets. On coche ce qu'on a déjà, on suit la préparation puis les étapes avec minuteurs.">
+<style>
+:root{--bg:#faf6ef;--card:#fff;--text:#24201c;--muted:#766d63;--accent:#a8432a;--line:#e8e0d4}
+@media(prefers-color-scheme:dark){:root{--bg:#161412;--card:#211e1b;--text:#f1ece5;--muted:#a69d92;--accent:#e2785b;--line:#38332e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 16px calc(90px + env(safe-area-inset-bottom));max-width:560px;margin-inline:auto}
+h1{color:var(--accent);margin:20px 0 12px}h2{color:var(--accent);font-size:18px;margin:24px 0 8px}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+button.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:10px}.row>.grow{flex:1}
+label.item,.step{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:8px}
+input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+input:checked+.txt{color:var(--muted);text-decoration:line-through}
+.step{display:block}svg{display:block;width:100%;margin:8px 0;color:var(--text)}svg text{fill:currentColor;font-size:13px}.step label.item{margin:8px 0 0}.time{font:600 28px ui-monospace,monospace;flex:1}
+.txt{flex:1}img.ico{width:72px;height:72px;object-fit:cover;border-radius:10px;display:block}small{display:block;color:var(--muted)}svg.ico{width:64px;height:64px;margin:0;flex:none}label.item{align-items:center}.done{border-color:var(--accent);border-width:2px}
+p{margin:6px 0}.muted{color:var(--muted);font-size:14px}
+nav{position:fixed;inset:auto 0 0;display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+nav button{flex:1}
+</style>
+</head>
+<body>
+<h1>Mon ramen</h1>
+<p class="muted">Recette de Chef Riant (TikTok)</p>
+<div class="row"><span class="grow">Personnes</span><button id="minus">−</button><b id="n"></b><button id="plus">+</button></div>
+<main id="view"></main>
+<nav id="nav"></nav>
+<script>
+// [nom, quantité pour 2 personnes, unité, rayon, dessin, à quoi ça ressemble]
+const all=[["Nouilles ramen toutes prêtes",200,"g","Nouilles","noodles","Paquet, rayon asiatique ou frais"],
+["Eau",500,"ml","Bouillon","water","Au robinet"],["Cube de bouillon de volaille",1,"","Bouillon","cube","Petite boîte, rayon soupes"],["Sauce soja (bouillon)",2,"c. à s.","Bouillon","soy","Petite bouteille, liquide brun foncé"],["Miso (facultatif)",1,"c. à s.","Bouillon","miso","Pâte beige, rayon asiatique"],["Sucre",1,"c. à c.","Bouillon","sugar","Sucre blanc ou roux"],["Ail",1,"gousse","Bouillon","garlic","Tête blanche, une gousse = un quartier"],["Gingembre en poudre (facultatif)",0.25,"c. à c.","Bouillon","ginger","Petit pot, rayon épices"],["Huile de sésame",1,"c. à c.","Bouillon","sesameoil","Petite bouteille, huile ambrée"],
+["Filet de poulet",1,"","Poulet","chicken","Blanc de poulet, rayon boucherie"],["Sauce soja (poulet)",1,"c. à s.","Poulet","soy","La même bouteille que le bouillon"],["Miel",1,"c. à s.","Poulet","honey","Pot doré"],["Ail en poudre",1,"c. à c.","Poulet","garlicpowder","Petit pot, rayon épices"],["Huile neutre",1,"c. à c.","Poulet","oil","Tournesol ou colza"],
+["Œufs",2,"","Dessus du bol","eggs","Boîte d'œufs"],["Oignons verts",2,"","Dessus du bol","onion","Longues tiges vertes, rayon légumes"],["Graines de sésame",1,"c. à s.","Dessus du bol","seeds","Petites graines claires, rayon épices"],["Piment en poudre (facultatif)",1,"pincée","Dessus du bol","chili","Pot de poudre rouge"],["Feuille de nori (facultatif)",2,"","Dessus du bol","nori","Feuille d'algue vert noir, rayon asiatique"]];
+
+// dessins
+const svg=(c,label)=>`<svg viewBox="0 0 300 150" role="img" aria-label="${label}">${c}</svg>`;
+const T=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle">${t}</text>`;
+const P=(d,f="none",w=3)=>`<path d="${d}" fill="${f}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const E=(x,y,rx,ry,f)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" stroke="currentColor" stroke-width="2"/>`;
+const WATER="#8ec9e8",EGG="#fff3d6",YOLK="#f4a62a",CHICK="#f2b8a8",GOLD="#c9772f",SOUP="#d99a3d",GREEN="#6fae4f",NOODLE="#f3d47a";
+const pot=(liquid,inside="")=>P("M75 55h150v55q0 18-18 18H93q-18 0-18-18z")+P("M79 70h142v40q0 14-14 14H93q-14 0-14-14z",liquid,0)+inside+P("M75 65H55M225 65h20");
+const bubbles=[100,135,170,200].map((x,i)=>E(x,80+i%2*8,4,4,"none")).join("");
+const steam=P("M120 45q-10-12 0-24M150 45q-10-12 0-24M180 45q-10-12 0-24");
+const flame=x=>P(`M${x} 148q-12-8 0-18q2 7 7 9q4 7-7 9z`,"#f08a24",2);
+const fire=n=>[120,150,180].slice(0,n).map(flame).join("");
+const eggs=E(125,105,17,13,EGG)+E(175,105,17,13,EGG);
+const pan=inside=>E(140,95,95,35,"#55504b")+P("M232 90l55-20",undefined,9)+inside;
+const strips=f=>[80,108,136,164,192].map((x,i)=>E(x,88+i%2*12,11,19,f)).join("");
+
+// dessins des courses
+const box=(c)=>`<svg class="ico" viewBox="0 0 60 60" aria-hidden="true">${c}</svg>`;
+const bottle=(c,t)=>P("M24 6h12v10l6 8v30H18V24l6-8z",c,2)+`<rect x="20" y="30" width="20" height="14" fill="#fff"/><text x="30" y="40" text-anchor="middle" style="fill:#222;font-size:8px">${t}</text>`;
+const jar=(c,t)=>P("M18 10h24v8H18z","#b9b2a6",2)+P("M14 18h32v36H14z",c,2)+`<rect x="17" y="30" width="26" height="14" fill="#fff"/><text x="30" y="40" text-anchor="middle" style="fill:#222;font-size:8px">${t}</text>`;
+const icons={
+noodles:P("M8 14h44v34H8z","#fff",2)+[22,30,38].map(y=>P(`M14 ${y}q5-6 10 0t10 0t10 0`,"none",3).replace("currentColor","#d9a521")).join(""),
+water:P("M17 8h26l-4 46H21z","#fff",2)+P("M19 26h22l-3 26H22z",WATER,0),
+cube:P("M14 22l16-8 16 8v20l-16 9-16-9z","#e8c35a",2)+P("M14 22l16 8 16-8M30 30v21","none",2),
+soy:bottle("#4a2418","SOJA"),sesameoil:bottle("#b9772a","SÉSAME"),oil:bottle("#f1d560","HUILE"),
+miso:P("M10 22h40l-4 30H14z","#c99a5b",2)+P("M8 16h44v6H8z","#fff",2)+`<text x="30" y="40" text-anchor="middle" style="fill:#222;font-size:9px">MISO</text>`,
+sugar:P("M16 12h28v42H16z","#cfe3f5",2)+`<text x="30" y="37" text-anchor="middle" style="fill:#222;font-size:8px">SUCRE</text>`,
+garlic:P("M30 8q0 10 14 20t-2 24H18Q2 42 16 28T30 8z","#f7f0e4",2)+P("M30 22q-10 14-4 30M30 22q10 14 4 30","none",1),
+ginger:jar("#e5c58a","GINGEM."),garlicpowder:jar("#efe6cf","AIL"),chili:jar("#c8402c","PIMENT"),seeds:jar("#e9d9ae","SÉSAME"),
+honey:jar("#eda521","MIEL"),
+chicken:P("M10 34q4-20 28-20 16 2 12 18-10 18-28 16T10 34z",CHICK,2),
+eggs:E(20,32,12,17,EGG)+E(41,34,12,17,EGG),
+onion:[20,30,40].map((x,i)=>P(`M${x} 54V${14+i*4}`,"none",6).replace("currentColor",GREEN)+P(`M${x} 54v-12`,"none",6).replace("currentColor","#f1efd9")).join(""),
+nori:P("M14 10h32v40H14z","#24402c",2)};
+
+// photos Wikipédia (le dessin reste si la photo ne charge pas)
+const wiki={noodles:"Chinese_noodles",cube:"Bouillon_cube",soy:"Soy_sauce",miso:"Miso",sugar:"Sugar",garlic:"Garlic",sesameoil:"Sesame_oil",chicken:"Chicken_as_food",honey:"Honey",garlicpowder:"Garlic_powder",oil:"Sunflower_oil",eggs:"Egg_as_food",onion:"Scallion",seeds:"Sesame",chili:"Chili_powder",nori:"Nori"};
+const cache={};
+const photos=()=>document.querySelectorAll("[data-img]").forEach(async el=>{
+ const k=el.dataset.img;
+ try{
+  cache[k]??=fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+wiki[k]).then(r=>r.json()).then(j=>j.thumbnail.source);
+  const img=new Image();img.className="ico";img.alt="";img.onload=()=>el.replaceChildren(img);img.src=await cache[k];
+ }catch{}
+});
+
+// mini-dessins des étapes
+const bowl=c=>svg(P("M70 50h160q-8 85-80 85T70 50z","#fff")+c,"bol");
+const meat=[110,135,165,190].map(x=>E(x,80,13,20,CHICK)).join("");
+const spoon=c=>P("M215 15l-45 40",undefined,6)+E(162,62,17,11,c)+P("M158 76v12","none",4).replace("currentColor",c);
+const pour=c=>bowl(meat+spoon(c));
+const inPot=(c,t,f=2)=>svg(pot(c)+`<rect x="110" y="8" width="80" height="24" rx="6" fill="#fff" stroke="currentColor"/><text x="150" y="25" text-anchor="middle" style="fill:#222">${t}</text>`+P("M150 36v24M142 52l8 9 8-9")+fire(f),t+" dans la casserole");
+
+const q=name=>{const x=all.find(a=>a[0]==name);return `${(x[1]*s.n/2).toLocaleString("fr")} ${x[2]}`.trim()};
+
+// [titre, texte, dessin]
+const prep=()=>[
+["Sortir les œufs",`Sors les œufs du frigo (${q("Œufs")}).`,svg(E(120,75,25,34,EGG)+E(180,75,25,34,EGG),"œufs")],
+["Préparer l'eau glacée","Un bol d'eau froide avec des glaçons.",bowl(P("M80 70h140q-14 58-70 58T80 70z",WATER,0)+P("M115 75h22v20h-22zM165 80h22v20h-22z","#fff",2))],
+["Couper le poulet","Coupe en travers, tous les 1 cm (un doigt), couteau un peu penché. Doigts repliés.",svg(E(120,90,90,30,CHICK)+[75,100,125,150,175].map(x=>P(`M${x+10} 62l-16 56`)).join("")+P("M205 15l-45 55 14 8 45-55z","#ddd")+P("M217 19l22-17",undefined,9),"poulet coupé en travers")],
+["Laver","Savonne tes mains, le couteau et la planche. Le poulet cru ne doit rien toucher d'autre.",svg(P("M110 40h80M150 40v20",undefined,8)+[135,150,165].map(x=>P(`M${x} 75v25`,"none",4).replace("currentColor",WATER)).join("")+E(150,120,50,14,"#fff"),"robinet")],
+["Poulet dans le bol","Mets toutes les lamelles dans un bol.",bowl(meat)],
+["Ajouter la sauce soja",`Verse ${q("Sauce soja (poulet)")} de sauce soja sur le poulet.`,pour("#4a2418")],
+["Ajouter le miel",`Ajoute ${q("Miel")} de miel.`,pour("#eda521")],
+["Ajouter l'ail en poudre",`Saupoudre ${q("Ail en poudre")} d'ail en poudre.`,pour("#efe6cf")],
+["Mélanger","Tourne avec une cuillère jusqu'à ce que tout le poulet soit brillant.",bowl([110,135,165,190].map(x=>E(x,85,13,20,GOLD)).join("")+P("M90 40q60-35 120 0M210 40l-18-1M210 40l-4-16"))],
+["Préparer l'ail frais",`Prends ${q("Ail")}, enlève la peau, coupe en tout petits bouts.`,svg(E(90,80,28,36,"#f7f0e4")+P("M90 44v-20")+P("M140 80h30M160 70l12 10-12 10")+[200,215,230,208,224,240].map((x,i)=>E(x,65+i*13%35,6,5,"#f7f0e4")).join(""),"ail haché")],
+["Couper les oignons verts","Enlève les racines, puis coupe des petits ronds fins.",svg(P("M20 70h130v14H20z",GREEN)+P("M20 70h35v14H20z","#f4f4e4")+[75,95,115].map(x=>P(`M${x+10} 55l-20 45`)).join("")+[195,225,255].map((x,i)=>E(x,70+i%2*20,13,10,GREEN)+E(x,70+i%2*20,5,4,"#fff")).join(""),"oignon vert en rondelles")]];
+
+// [titre, texte, secondes, dessin]
+const steps=()=>[
+["Faire bouillir de l'eau","Casserole à moitié pleine, feu au maximum. Attends de grosses bulles.",0,svg(pot(WATER,bubbles)+steam+fire(3),"eau qui bout")],
+["Mettre les œufs","Pose-les un par un avec une cuillère. Lance le minuteur.",390,svg(pot(WATER,eggs+bubbles)+fire(3),"œufs dans l'eau")],
+["Œufs dans l'eau glacée","Sors-les avec la cuillère et plonge-les dans le bol.",300,bowl(P("M80 70h140q-14 58-70 58T80 70z",WATER,0)+E(125,95,17,22,EGG)+E(175,95,17,22,EGG))],
+["Écaler les œufs","Tape doucement la coquille et retire-la sous un filet d'eau.",0,svg(E(120,75,30,40,EGG)+P("M95 65l15 8 8-14 12 12 14-8")+P("M180 55l25-12 5 22zM185 95l28 4-18 18z",EGG,2),"œuf qu'on écale")],
+["Eau dans la casserole",`Dans une autre casserole, verse ${q("Eau")} d'eau. Feu moyen.`,0,inPot(WATER,"eau")],
+["Ajouter le cube",`Ajoute le cube (${q("Cube de bouillon de volaille")}) et remue jusqu'à ce qu'il fonde.`,0,inPot(SOUP,"cube")],
+["Ajouter la sauce soja",`Verse ${q("Sauce soja (bouillon)")} de sauce soja.`,0,inPot(SOUP,"soja")],
+["Ajouter le sucre",`Ajoute ${q("Sucre")} de sucre.`,0,inPot(SOUP,"sucre")],
+["Ajouter ail et gingembre",`L'ail haché, et ${q("Gingembre en poudre (facultatif)")} de gingembre si tu en as.`,0,inPot(SOUP,"ail")],
+["Ajouter le miso (facultatif)",`Dans un petit bol, délaie ${q("Miso (facultatif)")} de miso avec un peu de bouillon, puis reverse.`,0,inPot(SOUP,"miso")],
+["Laisser mijoter","Quand de petites bulles apparaissent, lance le minuteur.",180,svg(pot(SOUP,E(110,90,3,3,"none")+E(170,85,3,3,"none"))+fire(2),"bouillon qui frémit")],
+["Ajouter l'huile de sésame",`Verse ${q("Huile de sésame")} d'huile de sésame, puis baisse le feu au minimum.`,0,inPot(SOUP,"huile",1)],
+["Chauffer la poêle",`Verse ${q("Huile neutre")} d'huile neutre, feu fort.`,0,svg(pan(E(130,95,30,9,"#f1d560"))+fire(3),"poêle huilée")],
+["Poser le poulet","Lamelles à plat, sans les empiler. Ne les bouge plus.",120,svg(pan(strips(CHICK))+fire(3),"poulet dans la poêle")],
+["Retourner le poulet","Retourne chaque lamelle une par une.",120,svg(pan(strips(GOLD))+P("M90 45q60-40 110 0M200 45l-16-2M200 45l-3-16")+fire(3),"poulet retourné")],
+["Vérifier la cuisson","Coupe la plus grosse lamelle : blanc dedans, c'est cuit. Rose : encore 1 min.",0,svg(E(85,80,45,28,GOLD)+E(85,80,30,16,"#fbf3e6")+T(85,135,"blanc : cuit")+E(215,80,45,28,GOLD)+E(215,80,30,16,"#ee8f8f")+T(215,135,"rose : pas cuit"),"poulet cuit et pas cuit")],
+["Cuire les nouilles","Eau qui bout, ajoute les nouilles. Suis le temps du paquet avant celui du minuteur.",120,svg(pot(WATER,[0,12,24].map(y=>P(`M95 ${82+y}q14-12 28 0t28 0t28 0t28 0`,"none",4).replace("currentColor",NOODLE)).join(""))+fire(3),"nouilles dans l'eau")],
+["Égoutter","Verse dans une passoire, au-dessus de l'évier.",0,svg(P("M80 70h140q-10 60-70 60T80 70z","#ccc")+[0,14,28].map(y=>P(`M100 ${60+y/3}q12-30 25 0t25 0t25 0t25 0`,"none",4).replace("currentColor",NOODLE)).join(""),"passoire")],
+["Nouilles dans le bol","Mets les nouilles au fond.",0,bowl([0,14,28].map(y=>P(`M100 ${75+y}q12-12 25 0t25 0t25 0t25 0`,"none",4).replace("currentColor","#d9a521")).join(""))],
+["Verser le bouillon","Avec une louche, doucement : c'est brûlant.",0,bowl(P("M80 70h140q-14 58-70 58T80 70z",SOUP,0)+P("M210 10l-45 40",undefined,6)+E(155,55,20,12,SOUP))],
+["Décorer","Poulet, œuf coupé en deux dans la longueur, oignons verts, sésame, piment, nori.",0,svg(E(150,75,72,68,"#fff")+E(150,75,62,58,SOUP)+[130,148,166].map(x=>E(x,40,8,18,GOLD)).join("")+E(120,95,17,22,EGG)+E(120,95,9,11,YOLK)+[172,185,178].map((x,i)=>E(x,92+i*9,7,5,GREEN)).join("")+`<rect x="185" y="35" width="26" height="36" fill="#2f4a35" transform="rotate(20 198 53)"/>`+T(45,40,"poulet")+P("M70 36h52",undefined,1)+T(40,110,"œuf")+P("M58 106h45",undefined,1)+T(262,115,"oignons")+P("M195 105l40 5",undefined,1)+T(260,35,"nori")+P("M210 45l32-12",undefined,1),"bol vu de dessus")]];
+let s={n:2,tab:0,have:{},prep:{},end:{}};
+try{Object.assign(s,JSON.parse(localStorage.ramen4))}catch{}
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.ramen4=JSON.stringify(s)}catch{}};
+const fmt=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`;
+const left=(i,d)=>s.end[i]?Math.max(0,Math.ceil((s.end[i]-Date.now())/1000)):d;
+const check=(group,key,text,art="")=>`<label class="item"><input type="checkbox" data-g="${group}" data-k="${key}" ${s[group][key]?"checked":""}><span class="txt">${text}</span>${art}</label>`;
+const qty=([name,q,u])=>`${name} : ${(q*s.n/2).toLocaleString("fr")} ${u}`;
+function render(){
+ $("n").textContent=s.n;
+ $("nav").innerHTML=["Courses","Préparation","Recette"].map((t,i)=>`<button class="${i==s.tab?"on":""}" data-tab="${i}">${t}</button>`).join("");
+ if(s.tab==0){
+  const missing=all.filter(x=>!s.have[x[0]]).length;
+  $("view").innerHTML=`<p class="muted">Coche ce que tu as déjà. Reste à acheter : ${missing}.</p>`+[...new Set(all.map(x=>x[3]))].map(c=>`<h2>${c}</h2>`+all.filter(x=>x[3]==c).map(x=>check("have",x[0],`<b>${qty(x)}</b><small>${x[5]}</small>`,`<span ${wiki[x[4]]?`data-img="${x[4]}"`:""}>${box(icons[x[4]])}</span>`)).join("")).join("")+`<p><button data-reset>Tout décocher</button></p><p class="muted">Photos : Wikipédia.</p>`;
+  photos();
+ }else if(s.tab==1){
+  $("view").innerHTML="<h2>À préparer avant de cuisiner</h2>"+prep().map(([t,d,art],i)=>`<div class="step"><h2 style="margin-top:0">${i+1}. ${t}</h2>${art}<p>${d}</p>${check("prep",i,"C'est fait")}</div>`).join("");
+ }else{
+  $("view").innerHTML=steps().map(([t,d,sec,art],i)=>`<div class="step" id="s${i}"><h2 style="margin-top:0">${i+1}. ${t}</h2>${art}<p>${d}</p>${sec?`<div class="row"><span class="time" data-t="${i}" data-d="${sec}"></span><button data-go="${i}" data-d="${sec}">${s.end[i]?"Arrêter":"Démarrer"}</button></div>`:""}</div>`).join("")+`<p class="muted">Garde l'écran allumé pour entendre l'alarme.</p>`;
+  tick();
+ }
+}
+let audio,rung={};
+function beep(){if(!audio)return;[0,.4,.8].forEach(t=>{const o=audio.createOscillator();o.connect(audio.destination);o.frequency.value=880;o.start(audio.currentTime+t);o.stop(audio.currentTime+t+.25)})}
+function tick(){
+ for(const i in s.end)if(s.end[i]<=Date.now()&&!rung[i]){rung[i]=1;beep()}
+ document.querySelectorAll("[data-t]").forEach(e=>{const t=left(e.dataset.t,+e.dataset.d);e.textContent=t?fmt(t):"Terminé";$("s"+e.dataset.t).classList.toggle("done",!t)});
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.tab){s.tab=+d.tab;scrollTo(0,0)}
+ else if(b.id=="plus")s.n=Math.min(6,s.n+1);
+ else if(b.id=="minus")s.n=Math.max(1,s.n-1);
+ else if("reset"in d){s.have={};s.prep={}}
+ else if(d.go){try{audio??=new AudioContext;audio.resume()}catch{}rung[d.go]=0;if(s.end[d.go])delete s.end[d.go];else s.end[d.go]=Date.now()+d.d*1000}
+ save();render();
+});
+document.addEventListener("change",e=>{const d=e.target.dataset;if(d.g){s[d.g][d.k]=e.target.checked;save();render()}});
+setInterval(tick,500);render();
+</script>
+</body>
+</html>
