@@ -14,12 +14,14 @@ Un carnet de recettes guidé, « pour les nuls » : savoir quoi acheter, quoi pr
 
 ## Capabilities and Constraints
 - Site statique, installable comme une appli.
-- Les recettes en ligne sont ajoutées par l'autrice du site uniquement.
+- Chacun peut proposer une recette ; elle n'est publiée qu'après validation par l'admin (Supabase).
+- Chacun peut ajouter ses photos.
+- Portrait d'abord.
 - Chacun peut modifier une recette sur son appareil ; l'original en ligne ne change pas.
 - Courses, préparation, étapes avec minuteurs, quantités selon le nombre de personnes.
 
 ## Brand Commitments
-Fond blanc, rouge brique, dessins au trait. Français, tutoiement, phrases courtes.
+L'ancien look (blanc, rouge brique) est rejeté. Français, tutoiement, phrases courtes.
 
 ## Evidence on Hand
 Recette de ramen (d'après Chef Riant, TikTok).
