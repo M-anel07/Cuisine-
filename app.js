@@ -1,3 +1,4 @@
+const CATEGORIES=["Entrée","Plat","Dessert","Petit-déj"];
 const RAYONS=["Frais","Légumes","Rayon asiatique","Épicerie","Facultatif"];
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -14,22 +15,27 @@ RECETTES.forEach(avecIds);
 
 // Les recettes validées par l'admin s'ajoutent à celles du site, ou les remplacent (même id).
 let partagees=lire("partagees",[]);
+// les dessins viennent toujours du site, y compris pour une version modifiée
+function rattacher(r,o){
+ if(o){
+  r.couverture=o.couverture;
+  for(const k of ["preparation","etapes"])r[k].forEach(e=>e.dessin=o[k].find(x=>x.id==e.id)?.dessin);
+ }
+ return r;
+}
 function officielles(){
  const m=new Map(RECETTES.map(r=>[r.id,r]));
  for(const brut of partagees){
   const r=nettoyer(brut),o=RECETTES.find(x=>x.id==r.id);
-  if(o){ // on garde les dessins du site
-   r.couverture=o.couverture;
-   for(const k of ["preparation","etapes"])r[k].forEach(e=>e.dessin=o[k].find(x=>x.id==e.id)?.dessin);
-  }
-  m.set(r.id,r);
+  m.set(r.id,rattacher(r,o));
  }
  return [...m.values()];
 }
 const mes=()=>lire("mesRecettes",[]);
 const officielle=id=>officielles().find(r=>r.id==id);
 // La version en ligne n'est jamais modifiée : les changements vivent dans le navigateur.
-const recette=id=>lire("recette."+id,null)??officielle(id);
+const maVersion=id=>{const l=lire("recette."+id,null);return l?rattacher(l,RECETTES.find(r=>r.id==id)):officielle(id)};
+const recette=id=>lire("etat."+id,{}).originale&&officielle(id)||maVersion(id);
 const toutesLesRecettes=()=>[...new Set([...officielles().map(r=>r.id),...mes()])].map(recette).filter(Boolean);
 const etiquette=r=>mes().includes(r.id)?"Ma recette":lire("recette."+r.id,null)?"Modifiée chez toi":"";
 
@@ -50,17 +56,21 @@ const visuel=(e,alt="")=>`<div class="visuel">${photoValide(e.photo)?`<img src="
 const boutonPhoto=(cle,libelle)=>`<label class="btn">${I.photo}${libelle}<input type="file" accept="image/*" data-photo="${cle}" class="cache"></label>`;
 
 /* ---------- accueil ---------- */
+const minutes=d=>{const h=/(\d+)\s*h\s*(\d*)/.exec(d);return h?h[1]*60+ +h[2]:parseInt(d)||Infinity};
+const FILTRES={"Tout":()=>true,"30 min max":r=>minutes(r.duree)<=30,...Object.fromEntries(CATEGORIES.map(c=>[c,r=>r.categorie==c])),"Végétarien":r=>r.vegetarien,"Les miennes":r=>!!etiquette(r)};
+let filtre="Tout",recherche="";
 function accueil(){
- $("view").innerHTML=`<header class="tete"><h1>Ma cuisine</h1><p>Qu'est-ce qu'on mange ?</p><input type="search" id="cherche" placeholder="Un plat, un ingrédient…" aria-label="Chercher une recette"></header>
- <div class="page">${alertes()}<div class="grille" id="liste"></div><p class="gris" id="vide"></p>${SERVEUR?'<p><a class="gris" href="#/admin">Espace admin</a></p>':""}</div>
+ $("view").innerHTML=`<header class="tete"><h1>Ma cuisine</h1><p>Qu'est-ce qu'on mange ?</p><input type="search" id="cherche" placeholder="Un plat, un ingrédient…" aria-label="Chercher une recette" value="${esc(recherche)}"></header>
+ <div class="page">${alertes()}<div class="filtres" role="group" aria-label="Filtrer les recettes">${Object.keys(FILTRES).map(f=>`<button data-filtre="${f}" aria-pressed="${f==filtre}">${f}</button>`).join("")}</div><div class="grille" id="liste"></div><p class="gris" id="vide"></p><h2>Mes changements</h2><p class="gris">Ils sont gardés sur cet appareil. Fais une copie avant de changer de téléphone.</p><p class="rang"><button data-sauver>Sauvegarder</button><label class="btn">Restaurer<input type="file" accept=".json,application/json" data-restaurer class="cache"></label></p>${SERVEUR?'<p><a class="gris" href="#/admin">Espace admin</a></p>':""}</div>
  <div class="pied"><button class="fort" data-nouvelle>${I.plus}Ajouter une recette</button></div>`;
- liste("");
+ liste();
 }
 const simple=t=>t.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/œ/g,"oe");
-function liste(q){
- const l=toutesLesRecettes().filter(r=>simple([r.nom,...r.ingredients.map(i=>i.nom)].join(" ")).includes(simple(q.trim())));
+function liste(){
+ const q=recherche;
+ const l=toutesLesRecettes().filter(r=>FILTRES[filtre](r)&&simple([r.nom,...r.ingredients.map(i=>i.nom)].join(" ")).includes(simple(q.trim())));
  $("liste").innerHTML=l.map(r=>`<a class="tuile" href="#/r/${r.id}">${visuel(r)}<div><b>${esc(r.nom)}</b><span class="gris">${esc(r.duree)}</span>${etiquette(r)?` <span class="badge">${etiquette(r)}</span>`:""}</div></a>`).join("");
- $("vide").textContent=l.length?"":`Aucune recette avec « ${q} ». Essaie un autre mot.`;
+ $("vide").textContent=l.length?"":q?`Aucune recette avec « ${q} » ici. Essaie un autre mot ou le filtre « Tout ».`:"Aucune recette dans ce filtre pour l'instant.";
 }
 
 /* ---------- recette ---------- */
@@ -81,11 +91,12 @@ function fiche(r,onglet){
  const vue=onglet=="preparation"?onglet:"courses";
  return `<div class="affiche">${visuel(r,r.nom)}<div class="sur haut"><a class="btn" href="#/">${I.retour}Recettes</a><a class="btn" href="#/r/${r.id}/modifier">${I.crayon}Modifier</a></div><div class="sur bas">${boutonPhoto("couverture",r.photo?"Changer la photo":"Ma photo")}</div></div>
  <div class="page"><div class="titre"><h1>${esc(r.nom)}</h1><p class="gris">${[r.duree,r.source].filter(Boolean).map(esc).join(" · ")}${etiquette(r)?` <span class="badge">${etiquette(r)}</span>`:""}</p></div>
+ ${lire("recette."+r.id,null)&&officielle(r.id)?`<div class="choix" role="group" aria-label="Version de la recette">${[["","Ma version"],["1","Originale"]].map(([v,t])=>`<button data-version="${v}" aria-pressed="${!!v==!!etat.originale}">${t}</button>`).join("")}</div>`:""}
  <div class="personnes"><span>Pour combien ?</span><button class="rond" data-n="-1" aria-label="Une personne de moins">−</button><b>${etat.n}</b><button class="rond" data-n="1" aria-label="Une personne de plus">+</button></div>
  ${alertes()}
  <div class="onglets">${[["courses","Ingrédients"],["preparation","Préparer"]].map(([k,t])=>`<a class="btn" data-onglet href="#/r/${r.id}/${k}" ${k==vue?'aria-current="page"':""}>${t}</a>`).join("")}</div>
  ${vue=="courses"?courses(r):preparation(r)}
- ${SERVEUR&&etiquette(r)?`<p><button data-proposer="${r.id}">Proposer à tout le monde</button></p>`:""}</div>
+ ${SERVEUR&&etiquette(r)&&!etat.originale?`<p><button data-proposer="${r.id}">Proposer à tout le monde</button></p>`:""}</div>
  <div class="pied"><a class="btn fort" href="#/r/${r.id}/recette">${etat.pas?"Reprendre la recette":"Cuisiner"}${I.suite}</a></div>`;
 }
 
@@ -125,6 +136,8 @@ function formulaire(){
  <p class="gris">${neuve?"Elle reste sur ton appareil.":"Tes changements restent sur ton appareil. La recette en ligne ne bouge pas."}</p>
  ${champ("Nom de la recette","nom",d.nom,'placeholder="Ex : Crêpes"')}${champ("Durée","duree",d.duree,'placeholder="Ex : 20 min"')}
  ${champ("Les quantités sont pour combien de personnes ?","portions",d.portions,'inputmode="numeric"')}
+ <label class="champ">Type de plat<select data-f="categorie">${["",...CATEGORIES].map(c=>`<option value="${c}" ${(d.categorie??"")==c?"selected":""}>${c||"Non précisé"}</option>`).join("")}</select></label>
+ <label class="ligne"><input type="checkbox" data-f="vegetarien" ${d.vegetarien?"checked":""}><span>Végétarien</span></label>
  <h2>Ingrédients</h2>`+d.ingredients.map((x,i)=>x.retire?retire(x,"ingredients",i,"Ingrédient sans nom"):`<div class="fiche">${champ("Ingrédient",`ingredients.${i}.nom`,x.nom,'placeholder="Ex : Farine"')}
  <div class="rang"><input class="court" data-f="ingredients.${i}.qte" value="${esc(num(x.qte))}" inputmode="decimal" aria-label="Quantité"><input data-f="ingredients.${i}.unite" value="${esc(x.unite)}" placeholder="g, ml, gousse…" aria-label="Unité"></div>
  <div class="rang"><select data-f="ingredients.${i}.rayon" aria-label="Rayon">${["",...RAYONS].map(t=>`<option value="${t}" ${(x.rayon??"")==t?"selected":""}>${t||"Pas dans les courses"}</option>`).join("")}</select><button data-suppr="ingredients.${i}">Supprimer</button></div></div>`).join("")
@@ -153,7 +166,7 @@ let ecran="";
 function render(){
  const [,id,onglet]=location.hash.match(/^#\/r\/([\w-]+)(?:\/(\w+))?/)??[];
  if(onglet!="modifier"){brouillon=null;modifie=false}
- const r=id&&(brouillon?.id==id?brouillon:recette(id));
+ const r=id&&(brouillon?.id==id?brouillon:onglet=="modifier"?maVersion(id):recette(id));
  document.title=r?r.nom||"Nouvelle recette":"Ma cuisine";
  if(location.hash=="#/admin"&&SERVEUR)admin();
  else if(!r)accueil();
@@ -162,15 +175,13 @@ function render(){
   if(onglet=="modifier"){brouillon??=traduire(structuredClone(r),true);$("view").innerHTML=formulaire()}
   else $("view").innerHTML=onglet=="recette"?cuisine(r):fiche(r,onglet);
  }
- veille(onglet=="recette");
  if(ecran!=location.hash){ecran=location.hash;scrollTo(0,0)}
 }
-let verrou;
-async function veille(actif){
- try{
-  if(actif&&(!verrou||verrou.released))verrou=await navigator.wakeLock?.request("screen");
-  else if(!actif)await verrou?.release();
- }catch{}
+// l'écran reste allumé tant que l'appli est affichée
+let verrou,enCours;
+async function veille(){
+ if(document.hidden||enCours||verrou&&!verrou.released)return;
+ enCours=true;try{verrou=await navigator.wakeLock?.request("screen")}catch{}enCours=false;
 }
 let audio,sonnes={};
 function bip(){if(!audio)return;[0,.4,.8].forEach(t=>{const o=audio.createOscillator();o.connect(audio.destination);o.frequency.value=880;o.start(audio.currentTime+t);o.stop(audio.currentTime+t+.25)})}
@@ -191,6 +202,22 @@ function enregistrer(r){
  return true;
 }
 
+function sauvegarder(){
+ const recettes={};
+ try{for(const k of Object.keys(localStorage))if(k.startsWith("recette."))recettes[k.slice(8)]=lire(k)}catch{}
+ if(!Object.keys(recettes).length){alert("Rien à sauvegarder : tu n'as encore rien modifié.");return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({recettes,mes:mes()})],{type:"application/json"}));
+ a.download="mes-recettes.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+async function restaurer(input){
+ let d;try{d=JSON.parse(await input.files[0].text());if(!d.recettes)throw 0}catch{alert("Ce fichier n'est pas une sauvegarde de Ma cuisine.");return}
+ if(!confirm("Restaurer ? Les recettes du fichier remplacent celles du même nom sur cet appareil."))return;
+ const l=Object.values(d.recettes).map(nettoyer);
+ if(!l.every(enregistrer))return;
+ ecrire("mesRecettes",[...new Set([...mes(),...l.filter(r=>d.mes?.includes(r.id)).map(r=>r.id)])]);
+ redessiner();alert(`${l.length} recette(s) restaurée(s).`);
+}
+
 // photo réduite avant d'être gardée sur l'appareil
 async function reduire(fichier){
  const img=await createImageBitmap(fichier),k=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement("canvas");
@@ -200,7 +227,8 @@ async function reduire(fichier){
 async function ajouterPhoto(input){
  const f=input.files[0];if(!f)return;
  let photo;try{photo=await reduire(f)}catch{alert("Cette image ne s'ouvre pas. Essaie avec une autre photo.");return}
- const r=structuredClone(recette(idRoute())),[quoi,id]=input.dataset.photo.split(".");
+ etat.originale="";garder(); // une photo va toujours dans ma version
+ const r=structuredClone(maVersion(idRoute())),[quoi,id]=input.dataset.photo.split(".");
  (quoi=="couverture"?r:r.etapes.find(e=>e.id==id)).photo=photo;
  if(enregistrer(r))redessiner();
 }
@@ -210,19 +238,23 @@ document.addEventListener("click",async ev=>{
  if("onglet"in d){ev.preventDefault();history.replaceState(null,"",b.getAttribute("href"));ecran=location.hash;redessiner();return}
  if("voir"in d){const [rid,eid]=d.voir.split("/"),r=recette(rid);if(!r){delete minuteurs[d.voir];ecrire("minuteurs",minuteurs);return}etat=chargerEtat(r);etat.pas=Math.max(0,r.etapes.findIndex(e=>e.id==eid));ecrire("etat."+rid,etat);if(location.hash==b.getAttribute("href"))redessiner();return}
  if("fin"in d){etat.pas=0;garder();return}
- if(d.n){etat.n=Math.max(1,Math.min(20,etat.n+ +d.n));garder()}
+ if(d.filtre){filtre=d.filtre;redessiner();return}
+ if("sauver"in d){sauvegarder();return}
+ if("version"in d){etat.originale=d.version;garder()}
+ else if(d.n){etat.n=Math.max(1,Math.min(20,etat.n+ +d.n));garder()}
  else if(d.pas){etat.pas+=+d.pas;garder();render();tick();scrollTo(0,0);return}
  else if(d.vider){etat[d.vider]={};garder()}
  else if(d.go){
   try{audio??=new AudioContext;audio.resume()}catch{}
   const r=recette(idRoute()),e=r.etapes.find(x=>r.id+"/"+x.id==d.go);
   sonnes[d.go]=false;
+  if(!e)return;
   if(minuteurs[d.go])delete minuteurs[d.go];else minuteurs[d.go]={fin:Date.now()+e.secondes*1000,titre:e.titre,recette:r.id};
   ecrire("minuteurs",minuteurs);
  }
  else if("nouvelle"in d){
   const id="m"+Date.now().toString(36);
-  brouillon={id,nom:"",source:"",duree:"",portions:2,ingredients:[{id:"i1",nom:"",qte:1,unite:"",rayon:"Épicerie"}],preparation:[],etapes:[{id:"e1",titre:"",texte:""}]};
+  brouillon={id,nom:"",source:"",duree:"",categorie:"",vegetarien:false,portions:2,ingredients:[{id:"i1",nom:"",qte:1,unite:"",rayon:"Épicerie"}],preparation:[],etapes:[{id:"e1",titre:"",texte:""}]};
   location.hash=`#/r/${id}/modifier`;return;
  }
  else if(d.ajout){modifie=true;const id="x"+Date.now().toString(36);brouillon[d.ajout].push(d.ajout=="ingredients"?{id,nom:"",qte:1,unite:"",rayon:"Épicerie"}:{id,titre:"",texte:""})}
@@ -235,6 +267,7 @@ document.addEventListener("click",async ev=>{
   r.ingredients=r.ingredients.filter(x=>!x.retire&&x.nom.trim());
   for(const k of ["preparation","etapes"])r[k]=r[k].filter(x=>!x.retire&&(x.titre.trim()||x.texte.trim()||x.photo));
   if(!enregistrer(r))return;
+  navigator.storage?.persist?.();etat=chargerEtat(r);etat.originale="";ecrire("etat."+r.id,etat);
   if(!officielle(r.id))ecrire("mesRecettes",[...new Set([...mes(),r.id])]);
   modifie=false;brouillon=null;location.hash="#/r/"+r.id;return;
  }
@@ -265,16 +298,17 @@ document.addEventListener("submit",async ev=>{
 });
 document.addEventListener("input",ev=>{
  const t=ev.target;
- if(t.id=="cherche")return liste(t.value);
+ if(t.id=="cherche"){recherche=t.value;return liste()}
  const f=t.dataset.f;if(!f)return;
  modifie=true;
- const chemin=f.split("."),cle=chemin.pop(),o=chemin.reduce((a,k)=>a[k],brouillon),v=t.value,n=Math.max(0,parseFloat(v.replace(",","."))||0);
+ const chemin=f.split("."),cle=chemin.pop(),o=chemin.reduce((a,k)=>a[k],brouillon),v=t.type=="checkbox"?t.checked:t.value,n=Math.max(0,parseFloat(String(v).replace(",","."))||0);
  if(cle=="minutes")o.secondes=Math.round(n*60);
  else o[cle]=cle=="qte"?n:cle=="portions"?Math.max(1,Math.round(n)):cle=="rayon"?v||null:v;
 });
 document.addEventListener("change",ev=>{
  const t=ev.target,d=t.dataset;
  if(d.photo)ajouterPhoto(t);
+ else if("restaurer"in d)restaurer(t);
  else if(d.f?.startsWith("ingredients."))document.querySelectorAll("[data-puces]").forEach(e=>e.innerHTML=puces(...e.dataset.puces.split(".")));
  else if(d.g){etat[d.g][d.k]=t.checked;garder();redessiner()}
 });
@@ -285,7 +319,9 @@ addEventListener("hashchange",()=>{
  dernier=location.hash;render();tick();
 });
 addEventListener("beforeunload",e=>{if(modifie)e.preventDefault()});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&location.hash.endsWith("/recette"))veille(true)});
+document.addEventListener("visibilitychange",veille);
+document.addEventListener("click",veille); // certains téléphones exigent un premier toucher
+veille();
 setInterval(tick,500);render();tick();
 
 async function actualiser(){

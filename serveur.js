@@ -17,7 +17,7 @@ function nettoyer(r){
  const t=(v,n=2000)=>String(v??"").slice(0,n),id=v=>/^[\w-]{1,40}$/.test(v)?v:"x"+Math.random().toString(36).slice(2,8);
  const liste=v=>Array.isArray(v)?v.slice(0,80):[];
  const etape=e=>({id:id(e?.id),titre:t(e?.titre,120),texte:t(e?.texte),secondes:Math.max(0,+e?.secondes||0)||undefined,photo:photoValide(e?.photo)});
- return {id:id(r?.id),nom:t(r?.nom,120),source:t(r?.source,200),duree:t(r?.duree,40),portions:Math.min(20,Math.max(1,+r?.portions||2)),photo:photoValide(r?.photo),
+ return {id:id(r?.id),nom:t(r?.nom,120),source:t(r?.source,200),duree:t(r?.duree,40),categorie:t(r?.categorie,30),vegetarien:r?.vegetarien===true,portions:Math.min(20,Math.max(1,+r?.portions||2)),photo:photoValide(r?.photo),
   ingredients:liste(r?.ingredients).map(i=>({id:id(i?.id),nom:t(i?.nom,80),qte:Math.max(0,+i?.qte||0),unite:t(i?.unite,20),rayon:i?.rayon?t(i.rayon,40):null,dessin:t(i?.dessin,20)})),
   preparation:liste(r?.preparation).map(etape),etapes:liste(r?.etapes).map(etape)};
 }

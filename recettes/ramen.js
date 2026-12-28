@@ -3,9 +3,14 @@ RECETTES.push({
  id:"ramen",
  nom:"Ramen au poulet caramélisé",
  source:"Recette de Chef Riant (TikTok)",
+ categorie:"Plat",
  duree:"30 min",
  portions:2,
- couverture:svg(E(150,75,72,68,"#fff")+E(150,75,62,58,SOUP)+[130,148,166].map(x=>E(x,40,8,18,GOLD)).join("")+E(120,95,17,22,EGG)+E(120,95,9,11,YOLK)+[172,185,178].map((x,i)=>E(x,92+i*9,7,5,GREEN)).join(""),""),
+ couverture:svg(ombre(150,140,105)+E(150,78,78,68,"#14563f")+E(150,72,76,65,"#f4f8f6")+E(150,73,66,55,SOUP)
+  +[0,9,18,27].map(y=>P(`M100 ${72+y}q10-11 20 0t20 0t20 0t20 0t20 0`,"none",4).replace("currentColor",NOODLE)).join("")
+  +P("M178 20l30 9-14 42-30-9z","#2f4a35",1)+[118,136,154].map((x,i)=>E(x,44+i*3,11,20,GOLD)).join("")
+  +E(118,92,18,22,EGG)+E(118,93,10,12,YOLK)+[[170,92],[182,104],[166,108],[186,86]].map(([x,y])=>E(x,y,8,6,GREEN)+E(x,y,3,2,"#e8f3d8")).join("")
+  +P("M205 8l60 112M222 4l55 100","none",5).replace("currentColor","#a9743f"),""),
  ingredients:[
   {id:"nouilles", nom:"Nouilles ramen", qte:200, unite:"g", rayon:"Frais", dessin:"noodles"},
   {id:"eau", nom:"Eau", qte:500, unite:"ml", rayon:null, dessin:"water"},

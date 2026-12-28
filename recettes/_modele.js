@@ -5,6 +5,8 @@ RECETTES.push({
  id:"crepes",                 // unique, sans espace ni accent
  nom:"Crêpes",
  source:"",
+ categorie:"Dessert",           // Entrée, Plat, Dessert, Petit-déj
+ vegetarien:true,
  duree:"20 min",
  portions:4,                  // les quantités ci-dessous sont pour ce nombre de personnes
  ingredients:[

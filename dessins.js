@@ -1,16 +1,19 @@
 // Briques de dessin partagées par toutes les recettes.
 const svg=(c,label)=>`<svg viewBox="0 0 300 150" role="img" aria-label="${label}">${c}</svg>`;
 const T=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle">${t}</text>`;
-const P=(d,f="none",w=3)=>`<path d="${d}" fill="${f}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const E=(x,y,rx,ry,f)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" stroke="currentColor" stroke-width="2"/>`;
+// Le relief vient d'un reflet et d'une ombre (dégradé #vol, défini dans index.html) posés sur chaque forme pleine.
+const trait=(f,w)=>`fill="${f}" stroke="currentColor" stroke-opacity="${f=="none"?1:.45}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+const P=(d,f="none",w=3)=>`<path d="${d}" ${trait(f,w)}/>`+(f=="none"?"":`<path d="${d}" fill="url(#vol)"/>`);
+const E=(x,y,rx,ry,f)=>{const g=`cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"`;return `<ellipse ${g} ${trait(f,2)}/>`+(f=="none"?"":`<ellipse ${g} fill="url(#vol)"/>`)};
+const ombre=(x,y,rx)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx/9}" fill="url(#ombre)"/>`;
 const WATER="#8ec9e8",EGG="#fff3d6",YOLK="#f4a62a",CHICK="#f2b8a8",GOLD="#c9772f",SOUP="#d99a3d",GREEN="#6fae4f",NOODLE="#f3d47a";
-const pot=(liquid,inside="")=>P("M75 55h150v55q0 18-18 18H93q-18 0-18-18z")+P("M79 70h142v40q0 14-14 14H93q-14 0-14-14z",liquid,0)+inside+P("M75 65H55M225 65h20");
+const pot=(liquid,inside="")=>P("M75 65H55M225 65h20","none",9)+P("M75 55h150v55q0 18-18 18H93q-18 0-18-18z","#cdd5da")+E(150,55,75,10,"#8b969d")+P("M79 70h142v40q0 14-14 14H93q-14 0-14-14z",liquid,0)+E(150,70,71,6,liquid)+inside+`<path d="M87 60v58" stroke="#fff" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/>`;
 const bubbles=[100,135,170,200].map((x,i)=>E(x,80+i%2*8,4,4,"none")).join("");
 const steam=P("M120 45q-10-12 0-24M150 45q-10-12 0-24M180 45q-10-12 0-24");
-const flame=x=>P(`M${x} 148q-12-8 0-18q2 7 7 9q4 7-7 9z`,"#f08a24",2);
+const flame=x=>P(`M${x} 148q-12-8 0-18q2 7 7 9q4 7-7 9z`,"#f4761c",1)+P(`M${x} 147q-6-4 0-9q5 5 0 9z`,"#ffd23f",0);
 const fire=n=>[120,150,180].slice(0,n).map(flame).join("");
 const eggs=E(125,105,17,13,EGG)+E(175,105,17,13,EGG);
-const pan=inside=>E(140,95,95,35,"#55504b")+P("M232 90l55-20",undefined,9)+inside;
+const pan=inside=>ombre(140,132,105)+P("M230 92l58-22","none",11)+E(140,100,95,35,"#2f3336")+E(140,93,95,34,"#6d747a")+E(140,95,84,28,"#3d4247")+inside;
 const strips=f=>[80,108,136,164,192].map((x,i)=>E(x,88+i%2*12,11,19,f)).join("");
 
 // dessins des courses
@@ -32,7 +35,7 @@ eggs:E(20,32,12,17,EGG)+E(41,34,12,17,EGG),
 onion:[20,30,40].map((x,i)=>P(`M${x} 54V${14+i*4}`,"none",6).replace("currentColor",GREEN)+P(`M${x} 54v-12`,"none",6).replace("currentColor","#f1efd9")).join(""),
 nori:P("M14 10h32v40H14z","#24402c",2)};
 
-const bowl=c=>svg(P("M70 50h160q-8 85-80 85T70 50z","#fff")+c,"bol");
+const bowl=c=>svg(ombre(150,138,80)+P("M70 50h160q-8 85-80 85T70 50z","#eef6f2")+E(150,50,80,9,"#b9d3c8")+c,"bol");
 const meat=[110,135,165,190].map(x=>E(x,80,13,20,CHICK)).join("");
 const spoon=c=>P("M215 15l-45 40",undefined,6)+E(162,62,17,11,c)+P("M158 76v12","none",4).replace("currentColor",c);
 const pour=c=>bowl(meat+spoon(c));
