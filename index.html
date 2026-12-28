@@ -35,7 +35,7 @@ nav button{flex:1}
 // [nom, quantité pour 2 personnes, unité, rayon, dessin, à quoi ça ressemble]
 const all=[["Nouilles ramen toutes prêtes",200,"g","Nouilles","noodles","Paquet, rayon asiatique ou frais"],
 ["Eau",500,"ml","Bouillon","water","Au robinet"],["Cube de bouillon de volaille",1,"","Bouillon","cube","Petite boîte, rayon soupes"],["Sauce soja (bouillon)",2,"c. à s.","Bouillon","soy","Petite bouteille, liquide brun foncé"],["Miso (facultatif)",1,"c. à s.","Bouillon","miso","Pâte beige, rayon asiatique"],["Sucre",1,"c. à c.","Bouillon","sugar","Sucre blanc ou roux"],["Ail",1,"gousse","Bouillon","garlic","Tête blanche, une gousse = un quartier"],["Gingembre en poudre (facultatif)",0.25,"c. à c.","Bouillon","ginger","Petit pot, rayon épices"],["Huile de sésame",1,"c. à c.","Bouillon","sesameoil","Petite bouteille, huile ambrée"],
-["Filet de poulet",1,"","Poulet","chicken","Blanc de poulet, rayon boucherie"],["Sauce soja (poulet)",1,"c. à s.","Poulet","soy","La même bouteille que le bouillon"],["Miel",1,"c. à s.","Poulet","honey","Pot doré"],["Ail en poudre",1,"c. à c.","Poulet","garlicpowder","Petit pot, rayon épices"],["Huile neutre",1,"c. à c.","Poulet","oil","Tournesol ou colza"],
+["Escalope de poulet",2,"","Poulet","chicken","Fine tranche de blanc de poulet"],["Sauce soja (poulet)",1,"c. à s.","Poulet","soy","La même bouteille que le bouillon"],["Miel",1,"c. à s.","Poulet","honey","Pot doré"],["Ail en poudre",1,"c. à c.","Poulet","garlicpowder","Petit pot, rayon épices"],["Huile neutre",1,"c. à c.","Poulet","oil","Tournesol ou colza"],
 ["Œufs",2,"","Dessus du bol","eggs","Boîte d'œufs"],["Oignons verts",2,"","Dessus du bol","onion","Longues tiges vertes, rayon légumes"],["Graines de sésame",1,"c. à s.","Dessus du bol","seeds","Petites graines claires, rayon épices"],["Piment en poudre (facultatif)",1,"pincée","Dessus du bol","chili","Pot de poudre rouge"],["Feuille de nori (facultatif)",2,"","Dessus du bol","nori","Feuille d'algue vert noir, rayon asiatique"]];
 
 // dessins
@@ -74,7 +74,7 @@ nori:P("M14 10h32v40H14z","#24402c",2)};
 
 // liste de courses par rayon : [nom affiché, dessin, ...ingrédients à additionner]
 const shop=[
-["Frais",[["Poulet (filet)","chicken","Filet de poulet"],["Œufs","eggs","Œufs"],["Nouilles ramen","noodles","Nouilles ramen toutes prêtes"]]],
+["Frais",[["Escalope de poulet","chicken","Escalope de poulet"],["Œufs","eggs","Œufs"],["Nouilles ramen","noodles","Nouilles ramen toutes prêtes"]]],
 ["Légumes",[["Oignons verts","onion","Oignons verts"],["Ail","garlic","Ail"]]],
 ["Rayon asiatique",[["Sauce soja","soy","Sauce soja (bouillon)","Sauce soja (poulet)"],["Huile de sésame","sesameoil","Huile de sésame"],["Graines de sésame","seeds","Graines de sésame"]]],
 ["Épicerie",[["Bouillon de volaille (cube)","cube","Cube de bouillon de volaille"],["Miel","honey","Miel"],["Sucre","sugar","Sucre"],["Huile neutre","oil","Huile neutre"],["Ail en poudre","garlicpowder","Ail en poudre"]]],
