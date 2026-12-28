@@ -20,7 +20,7 @@ label.item,.step{display:flex;gap:12px;background:var(--card);border:1px solid v
 input{width:22px;height:22px;accent-color:var(--accent);flex:none}
 input:checked+.txt{color:var(--muted);text-decoration:line-through}
 .step{display:block}svg{display:block;width:100%;margin:8px 0;color:var(--text)}svg text{fill:currentColor;font-size:13px}.step label.item{margin:8px 0 0}.time{font:600 28px ui-monospace,monospace;flex:1}
-.txt{flex:1}small{display:block;color:var(--muted)}svg.ico{width:64px;height:64px;margin:0;flex:none}label.item{align-items:center}.done{border-color:var(--accent);border-width:2px}
+.txt{flex:1}small{display:block;color:var(--muted)}svg.ico{width:64px;height:64px;margin:0;flex:none}label.item{align-items:center}.shop{padding:8px 12px;margin-bottom:6px;font-size:17px}.shop svg.ico{width:44px;height:44px}.shop b{white-space:nowrap;font-size:15px;color:var(--muted)}.shop input:checked~.txt{color:var(--muted);text-decoration:line-through}.shop input:checked~svg,.shop input:checked~b{opacity:.35}.count{font-size:22px;margin:16px 0 0}.done{border-color:var(--accent);border-width:2px}
 p{margin:6px 0}.muted{color:var(--muted);font-size:14px}
 nav{position:fixed;inset:auto 0 0;display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
 nav button{flex:1}
@@ -73,6 +73,14 @@ eggs:E(20,32,12,17,EGG)+E(41,34,12,17,EGG),
 onion:[20,30,40].map((x,i)=>P(`M${x} 54V${14+i*4}`,"none",6).replace("currentColor",GREEN)+P(`M${x} 54v-12`,"none",6).replace("currentColor","#f1efd9")).join(""),
 nori:P("M14 10h32v40H14z","#24402c",2)};
 
+// liste de courses par rayon : [nom affiché, dessin, ...ingrédients à additionner]
+const shop=[
+["Frais",[["Poulet (filet)","chicken","Filet de poulet"],["Œufs","eggs","Œufs"],["Nouilles ramen","noodles","Nouilles ramen toutes prêtes"]]],
+["Légumes",[["Oignons verts","onion","Oignons verts"],["Ail","garlic","Ail"]]],
+["Rayon asiatique",[["Sauce soja","soy","Sauce soja (bouillon)","Sauce soja (poulet)"],["Huile de sésame","sesameoil","Huile de sésame"],["Graines de sésame","seeds","Graines de sésame"]]],
+["Épicerie",[["Bouillon de volaille (cube)","cube","Cube de bouillon de volaille"],["Miel","honey","Miel"],["Sucre","sugar","Sucre"],["Huile neutre","oil","Huile neutre"],["Ail en poudre","garlicpowder","Ail en poudre"]]],
+["Facultatif",[["Miso","miso","Miso (facultatif)"],["Gingembre en poudre","ginger","Gingembre en poudre (facultatif)"],["Piment en poudre","chili","Piment en poudre (facultatif)"],["Feuilles de nori","nori","Feuille de nori (facultatif)"]]]];
+
 // mini-dessins des étapes
 const bowl=c=>svg(P("M70 50h160q-8 85-80 85T70 50z","#fff")+c,"bol");
 const meat=[110,135,165,190].map(x=>E(x,80,13,20,CHICK)).join("");
@@ -120,9 +128,9 @@ const steps=()=>[
 ["Verser le bouillon","Avec une louche, doucement : c'est brûlant.",0,bowl(P("M80 70h140q-14 58-70 58T80 70z",SOUP,0)+P("M210 10l-45 40",undefined,6)+E(155,55,20,12,SOUP))],
 ["Décorer","Poulet, œuf coupé en deux dans la longueur, oignons verts, sésame, piment, nori.",0,svg(E(150,75,72,68,"#fff")+E(150,75,62,58,SOUP)+[130,148,166].map(x=>E(x,40,8,18,GOLD)).join("")+E(120,95,17,22,EGG)+E(120,95,9,11,YOLK)+[172,185,178].map((x,i)=>E(x,92+i*9,7,5,GREEN)).join("")+`<rect x="185" y="35" width="26" height="36" fill="#2f4a35" transform="rotate(20 198 53)"/>`+T(45,40,"poulet")+P("M70 36h52",undefined,1)+T(40,110,"œuf")+P("M58 106h45",undefined,1)+T(262,115,"oignons")+P("M195 105l40 5",undefined,1)+T(260,35,"nori")+P("M210 45l32-12",undefined,1),"bol vu de dessus")]];
 let s={n:2,tab:0,have:{},prep:{},end:{}};
-try{Object.assign(s,JSON.parse(localStorage.ramen4))}catch{}
+try{Object.assign(s,JSON.parse(localStorage.ramen5))}catch{}
 const $=id=>document.getElementById(id);
-const save=()=>{try{localStorage.ramen4=JSON.stringify(s)}catch{}};
+const save=()=>{try{localStorage.ramen5=JSON.stringify(s)}catch{}};
 const fmt=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`;
 const left=(i,d)=>s.end[i]?Math.max(0,Math.ceil((s.end[i]-Date.now())/1000)):d;
 const check=(group,key,text,art="")=>`<label class="item"><input type="checkbox" data-g="${group}" data-k="${key}" ${s[group][key]?"checked":""}><span class="txt">${text}</span>${art}</label>`;
@@ -131,8 +139,10 @@ function render(){
  $("n").textContent=s.n;
  $("nav").innerHTML=["Courses","Préparation","Recette"].map((t,i)=>`<button class="${i==s.tab?"on":""}" data-tab="${i}">${t}</button>`).join("");
  if(s.tab==0){
-  const missing=all.filter(x=>!s.have[x[0]]).length;
-  $("view").innerHTML=`<p class="muted">Coche ce que tu as déjà. Reste à acheter : ${missing}.</p>`+[...new Set(all.map(x=>x[3]))].map(c=>`<h2>${c}</h2>`+all.filter(x=>x[3]==c).map(x=>check("have",x[0],`<b>${qty(x)}</b><small>${x[5]}</small>`,box(icons[x[4]]))).join("")).join("")+`<p><button data-reset>Tout décocher</button></p>`;
+  const todo=shop.slice(0,-1).flatMap(x=>x[1]).filter(x=>!s.have[x[0]]).length;
+  const row=([name,icon,...from])=>{const l=from.map(n=>all.find(a=>a[0]==n)),total=l.reduce((t,x)=>t+x[1],0)*s.n/2;
+   return `<label class="item shop"><input type="checkbox" data-g="have" data-k="${name}" ${s.have[name]?"checked":""}>${box(icons[icon])}<span class="txt">${name}</span><b>${total.toLocaleString("fr")} ${l[0][2]}</b></label>`};
+  $("view").innerHTML=`<p class="count">${todo?`Encore <b>${todo}</b> à acheter`:"Tu as tout"}</p><p class="muted">Coche ce que tu as.</p>`+shop.map(([t,l])=>`<h2>${t}</h2>`+l.map(row).join("")).join("")+`<p><button data-reset>Tout décocher</button></p>`;
  }else if(s.tab==1){
   $("view").innerHTML="<h2>À préparer avant de cuisiner</h2>"+prep().map(([t,d,art],i)=>`<div class="step"><h2 style="margin-top:0">${i+1}. ${t}</h2>${art}<p>${d}</p>${check("prep",i,"C'est fait")}</div>`).join("");
  }else{
