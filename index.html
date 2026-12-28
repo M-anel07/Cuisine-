@@ -35,6 +35,7 @@ nav button{flex:1}
 // [nom, quantité pour 2 personnes, unité, rayon, dessin, à quoi ça ressemble]
 const all=[["Nouilles ramen toutes prêtes",200,"g","Nouilles","noodles","Paquet, rayon asiatique ou frais"],
 ["Eau",500,"ml","Bouillon","water","Au robinet"],["Cube de bouillon de volaille",1,"","Bouillon","cube","Petite boîte, rayon soupes"],["Sauce soja (bouillon)",2,"c. à s.","Bouillon","soy","Petite bouteille, liquide brun foncé"],["Miso (facultatif)",1,"c. à s.","Bouillon","miso","Pâte beige, rayon asiatique"],["Sucre",1,"c. à c.","Bouillon","sugar","Sucre blanc ou roux"],["Ail",1,"gousse","Bouillon","garlic","Tête blanche, une gousse = un quartier"],["Gingembre en poudre (facultatif)",0.25,"c. à c.","Bouillon","ginger","Petit pot, rayon épices"],
+["Huile de sésame",1,"c. à c.","Bouillon","sesameoil","Petite bouteille, huile ambrée"],
 ["Escalope de poulet",2,"","Poulet","chicken","Fine tranche de blanc de poulet"],["Sauce soja (poulet)",1,"c. à s.","Poulet","soy","La même bouteille que le bouillon"],["Miel",1,"c. à s.","Poulet","honey","Pot doré"],["Ail en poudre",1,"c. à c.","Poulet","garlicpowder","Petit pot, rayon épices"],
 ["Œufs",2,"","Dessus du bol","eggs","Boîte d'œufs"],["Cébettes",2,"","Dessus du bol","onion","Longues tiges vertes fines, rayon légumes"],["Graines de sésame",1,"c. à s.","Dessus du bol","seeds","Petites graines claires, rayon épices"],["Piment en poudre (facultatif)",1,"pincée","Dessus du bol","chili","Pot de poudre rouge"],["Feuille de nori (facultatif)",2,"","Dessus du bol","nori","Feuille d'algue vert noir, rayon asiatique"]];
 
@@ -76,7 +77,7 @@ nori:P("M14 10h32v40H14z","#24402c",2)};
 const shop=[
 ["Frais",[["Escalope de poulet","chicken","Escalope de poulet"],["Œufs","eggs","Œufs"],["Nouilles ramen","noodles","Nouilles ramen toutes prêtes"]]],
 ["Légumes",[["Cébettes","onion","Cébettes"],["Ail","garlic","Ail"]]],
-["Rayon asiatique",[["Sauce soja","soy","Sauce soja (bouillon)","Sauce soja (poulet)"],["Graines de sésame","seeds","Graines de sésame"]]],
+["Rayon asiatique",[["Sauce soja","soy","Sauce soja (bouillon)","Sauce soja (poulet)"],["Huile de sésame","sesameoil","Huile de sésame"],["Graines de sésame","seeds","Graines de sésame"]]],
 ["Épicerie",[["Bouillon de volaille (cube)","cube","Cube de bouillon de volaille"],["Miel","honey","Miel"],["Sucre","sugar","Sucre"],["Ail en poudre","garlicpowder","Ail en poudre"]]],
 ["Facultatif",[["Miso","miso","Miso (facultatif)"],["Gingembre en poudre","ginger","Gingembre en poudre (facultatif)"],["Piment en poudre","chili","Piment en poudre (facultatif)"],["Feuilles de nori","nori","Feuille de nori (facultatif)"]]]];
 
@@ -116,7 +117,8 @@ const steps=()=>[
 ["Ajouter ail et gingembre",`L'ail haché, et ${q("Gingembre en poudre (facultatif)")} de gingembre si tu en as.`,0,inPot(SOUP,"ail")],
 ["Ajouter le miso (facultatif)",`Dans un petit bol, délaie ${q("Miso (facultatif)")} de miso avec un peu de bouillon, puis reverse.`,0,inPot(SOUP,"miso")],
 ["Laisser mijoter","Quand de petites bulles apparaissent, lance le minuteur.",180,svg(pot(SOUP,E(110,90,3,3,"none")+E(170,85,3,3,"none"))+fire(2),"bouillon qui frémit")],
-["Chauffer la poêle","Poêle antiadhésive, sans huile, feu moyen-fort. Une noix de beurre si tu en as. Si ça accroche, ajoute une cuillère d'eau.",0,svg(pan("")+fire(3),"poêle vide qui chauffe")],
+["Ajouter l'huile de sésame",`Verse ${q("Huile de sésame")} d'huile de sésame dans le bouillon, puis baisse le feu au minimum.`,0,inPot(SOUP,"sésame",1)],
+["Chauffer la poêle","Verse un petit filet d'huile d'olive (1 cuillère à café), feu moyen-fort.",0,svg(pan(E(130,95,30,9,"#c9c24a"))+fire(3),"poêle vide qui chauffe")],
 ["Poser le poulet","Lamelles à plat, sans les empiler. Ne les bouge plus.",120,svg(pan(strips(CHICK))+fire(3),"poulet dans la poêle")],
 ["Retourner le poulet","Retourne chaque lamelle une par une.",120,svg(pan(strips(GOLD))+P("M90 45q60-40 110 0M200 45l-16-2M200 45l-3-16")+fire(3),"poulet retourné")],
 ["Vérifier la cuisson","Coupe la plus grosse lamelle : blanc dedans, c'est cuit. Rose : encore 1 min.",0,svg(E(85,80,45,28,GOLD)+E(85,80,30,16,"#fbf3e6")+T(85,135,"blanc : cuit")+E(215,80,45,28,GOLD)+E(215,80,30,16,"#ee8f8f")+T(215,135,"rose : pas cuit"),"poulet cuit et pas cuit")],
@@ -140,7 +142,7 @@ function render(){
   const todo=shop.slice(0,-1).flatMap(x=>x[1]).filter(x=>!s.have[x[0]]).length;
   const row=([name,icon,...from])=>{const l=from.map(n=>all.find(a=>a[0]==n)),total=l.reduce((t,x)=>t+x[1],0)*s.n/2;
    return `<label class="item shop"><input type="checkbox" data-g="have" data-k="${name}" ${s.have[name]?"checked":""}>${box(icons[icon])}<span class="txt">${name}</span><b>${total.toLocaleString("fr")} ${l[0][2]}</b><a class="info" target="_blank" rel="noopener" aria-label="Voir des photos de ${name}" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(name)}">i</a></label>`};
-  $("view").innerHTML=`<p class="count">${todo?`Encore <b>${todo}</b> à acheter`:"Tu as tout"}</p><p class="muted">Coche ce que tu as. Touche « i » pour voir des photos.</p>`+shop.map(([t,l])=>`<h2>${t}</h2>`+l.map(row).join("")).join("")+`<p><button data-reset>Tout décocher</button></p>`;
+  $("view").innerHTML=`<p class="count">${todo?`Encore <b>${todo}</b> à acheter`:"Tu as tout"}</p><p class="muted">Coche ce que tu as. Touche « i » pour voir des photos.</p>`+shop.map(([t,l])=>{const r=l.filter(x=>!s.have[x[0]]);return r.length?`<h2>${t}</h2>`+r.map(row).join(""):""}).join("")+(shop.some(x=>x[1].some(y=>s.have[y[0]]))?`<h2>Déjà pris</h2>`+shop.flatMap(x=>x[1]).filter(x=>s.have[x[0]]).map(row).join(""):"")+`<p><button data-reset>Tout décocher</button></p>`;
  }else if(s.tab==1){
   $("view").innerHTML="<h2>À préparer avant de cuisiner</h2>"+prep().map(([t,d,art],i)=>`<div class="step"><h2 style="margin-top:0">${i+1}. ${t}</h2>${art}<p>${d}</p>${check("prep",i,"C'est fait")}</div>`).join("");
  }else{
