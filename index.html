@@ -19,7 +19,7 @@ label.item,.step{display:flex;gap:12px;background:var(--card);border:1px solid v
 input{width:22px;height:22px;accent-color:var(--accent);flex:none}
 input:checked+.txt{color:var(--muted);text-decoration:line-through}
 .step{display:block}svg{display:block;width:100%;margin:8px 0;color:var(--text)}svg text{fill:currentColor;font-size:13px}.step label.item{margin:8px 0 0}.time{font:600 28px ui-monospace,monospace;flex:1}
-.txt{flex:1}small{display:block;color:var(--muted)}svg.ico{width:64px;height:64px;margin:0;flex:none}label.item{align-items:center}.shop{padding:8px 12px;margin-bottom:6px;font-size:17px}.shop svg.ico{width:44px;height:44px}.shop b{white-space:nowrap;font-size:15px;color:var(--muted)}.shop input:checked~.txt{color:var(--muted);text-decoration:line-through}.shop input:checked~svg,.shop input:checked~b{opacity:.35}.count{font-size:22px;margin:16px 0 0}.done{border-color:var(--accent);border-width:2px}
+.txt{flex:1}small{display:block;color:var(--muted)}svg.ico{width:64px;height:64px;margin:0;flex:none}label.item{align-items:center}.shop{padding:8px 12px;margin-bottom:6px;font-size:17px}.shop svg.ico{width:44px;height:44px}.shop b{white-space:nowrap;font-size:15px;color:var(--muted)}.shop input:checked~.txt{color:var(--muted);text-decoration:line-through}.shop input:checked~svg,.shop input:checked~b{opacity:.35}.info{flex:none;width:28px;height:28px;border:2px solid var(--accent);border-radius:50%;color:var(--accent);text-decoration:none;text-align:center;font:italic 700 16px/24px Georgia,serif}.count{font-size:22px;margin:16px 0 0}.done{border-color:var(--accent);border-width:2px}
 p{margin:6px 0}.muted{color:var(--muted);font-size:14px}
 nav{position:fixed;inset:auto 0 0;display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
 nav button{flex:1}
@@ -34,9 +34,9 @@ nav button{flex:1}
 <script>
 // [nom, quantité pour 2 personnes, unité, rayon, dessin, à quoi ça ressemble]
 const all=[["Nouilles ramen toutes prêtes",200,"g","Nouilles","noodles","Paquet, rayon asiatique ou frais"],
-["Eau",500,"ml","Bouillon","water","Au robinet"],["Cube de bouillon de volaille",1,"","Bouillon","cube","Petite boîte, rayon soupes"],["Sauce soja (bouillon)",2,"c. à s.","Bouillon","soy","Petite bouteille, liquide brun foncé"],["Miso (facultatif)",1,"c. à s.","Bouillon","miso","Pâte beige, rayon asiatique"],["Sucre",1,"c. à c.","Bouillon","sugar","Sucre blanc ou roux"],["Ail",1,"gousse","Bouillon","garlic","Tête blanche, une gousse = un quartier"],["Gingembre en poudre (facultatif)",0.25,"c. à c.","Bouillon","ginger","Petit pot, rayon épices"],["Huile de sésame",1,"c. à c.","Bouillon","sesameoil","Petite bouteille, huile ambrée"],
-["Escalope de poulet",2,"","Poulet","chicken","Fine tranche de blanc de poulet"],["Sauce soja (poulet)",1,"c. à s.","Poulet","soy","La même bouteille que le bouillon"],["Miel",1,"c. à s.","Poulet","honey","Pot doré"],["Ail en poudre",1,"c. à c.","Poulet","garlicpowder","Petit pot, rayon épices"],["Huile neutre",1,"c. à c.","Poulet","oil","Tournesol ou colza"],
-["Œufs",2,"","Dessus du bol","eggs","Boîte d'œufs"],["Oignons verts",2,"","Dessus du bol","onion","Longues tiges vertes, rayon légumes"],["Graines de sésame",1,"c. à s.","Dessus du bol","seeds","Petites graines claires, rayon épices"],["Piment en poudre (facultatif)",1,"pincée","Dessus du bol","chili","Pot de poudre rouge"],["Feuille de nori (facultatif)",2,"","Dessus du bol","nori","Feuille d'algue vert noir, rayon asiatique"]];
+["Eau",500,"ml","Bouillon","water","Au robinet"],["Cube de bouillon de volaille",1,"","Bouillon","cube","Petite boîte, rayon soupes"],["Sauce soja (bouillon)",2,"c. à s.","Bouillon","soy","Petite bouteille, liquide brun foncé"],["Miso (facultatif)",1,"c. à s.","Bouillon","miso","Pâte beige, rayon asiatique"],["Sucre",1,"c. à c.","Bouillon","sugar","Sucre blanc ou roux"],["Ail",1,"gousse","Bouillon","garlic","Tête blanche, une gousse = un quartier"],["Gingembre en poudre (facultatif)",0.25,"c. à c.","Bouillon","ginger","Petit pot, rayon épices"],
+["Escalope de poulet",2,"","Poulet","chicken","Fine tranche de blanc de poulet"],["Sauce soja (poulet)",1,"c. à s.","Poulet","soy","La même bouteille que le bouillon"],["Miel",1,"c. à s.","Poulet","honey","Pot doré"],["Ail en poudre",1,"c. à c.","Poulet","garlicpowder","Petit pot, rayon épices"],
+["Œufs",2,"","Dessus du bol","eggs","Boîte d'œufs"],["Cébettes",2,"","Dessus du bol","onion","Longues tiges vertes fines, rayon légumes"],["Graines de sésame",1,"c. à s.","Dessus du bol","seeds","Petites graines claires, rayon épices"],["Piment en poudre (facultatif)",1,"pincée","Dessus du bol","chili","Pot de poudre rouge"],["Feuille de nori (facultatif)",2,"","Dessus du bol","nori","Feuille d'algue vert noir, rayon asiatique"]];
 
 // dessins
 const svg=(c,label)=>`<svg viewBox="0 0 300 150" role="img" aria-label="${label}">${c}</svg>`;
@@ -75,9 +75,9 @@ nori:P("M14 10h32v40H14z","#24402c",2)};
 // liste de courses par rayon : [nom affiché, dessin, ...ingrédients à additionner]
 const shop=[
 ["Frais",[["Escalope de poulet","chicken","Escalope de poulet"],["Œufs","eggs","Œufs"],["Nouilles ramen","noodles","Nouilles ramen toutes prêtes"]]],
-["Légumes",[["Oignons verts","onion","Oignons verts"],["Ail","garlic","Ail"]]],
-["Rayon asiatique",[["Sauce soja","soy","Sauce soja (bouillon)","Sauce soja (poulet)"],["Huile de sésame","sesameoil","Huile de sésame"],["Graines de sésame","seeds","Graines de sésame"]]],
-["Épicerie",[["Bouillon de volaille (cube)","cube","Cube de bouillon de volaille"],["Miel","honey","Miel"],["Sucre","sugar","Sucre"],["Huile neutre","oil","Huile neutre"],["Ail en poudre","garlicpowder","Ail en poudre"]]],
+["Légumes",[["Cébettes","onion","Cébettes"],["Ail","garlic","Ail"]]],
+["Rayon asiatique",[["Sauce soja","soy","Sauce soja (bouillon)","Sauce soja (poulet)"],["Graines de sésame","seeds","Graines de sésame"]]],
+["Épicerie",[["Bouillon de volaille (cube)","cube","Cube de bouillon de volaille"],["Miel","honey","Miel"],["Sucre","sugar","Sucre"],["Ail en poudre","garlicpowder","Ail en poudre"]]],
 ["Facultatif",[["Miso","miso","Miso (facultatif)"],["Gingembre en poudre","ginger","Gingembre en poudre (facultatif)"],["Piment en poudre","chili","Piment en poudre (facultatif)"],["Feuilles de nori","nori","Feuille de nori (facultatif)"]]]];
 
 // mini-dessins des étapes
@@ -101,7 +101,7 @@ const prep=()=>[
 ["Ajouter l'ail en poudre",`Saupoudre ${q("Ail en poudre")} d'ail en poudre.`,pour("#efe6cf")],
 ["Mélanger","Tourne avec une cuillère jusqu'à ce que tout le poulet soit brillant.",bowl([110,135,165,190].map(x=>E(x,85,13,20,GOLD)).join("")+P("M90 40q60-35 120 0M210 40l-18-1M210 40l-4-16"))],
 ["Préparer l'ail frais",`Prends ${q("Ail")}, enlève la peau, coupe en tout petits bouts.`,svg(E(90,80,28,36,"#f7f0e4")+P("M90 44v-20")+P("M140 80h30M160 70l12 10-12 10")+[200,215,230,208,224,240].map((x,i)=>E(x,65+i*13%35,6,5,"#f7f0e4")).join(""),"ail haché")],
-["Couper les oignons verts","Enlève les racines, puis coupe des petits ronds fins.",svg(P("M20 70h130v14H20z",GREEN)+P("M20 70h35v14H20z","#f4f4e4")+[75,95,115].map(x=>P(`M${x+10} 55l-20 45`)).join("")+[195,225,255].map((x,i)=>E(x,70+i%2*20,13,10,GREEN)+E(x,70+i%2*20,5,4,"#fff")).join(""),"oignon vert en rondelles")]];
+["Couper les cébettes","Enlève les racines, puis coupe des petits ronds fins.",svg(P("M20 70h130v14H20z",GREEN)+P("M20 70h35v14H20z","#f4f4e4")+[75,95,115].map(x=>P(`M${x+10} 55l-20 45`)).join("")+[195,225,255].map((x,i)=>E(x,70+i%2*20,13,10,GREEN)+E(x,70+i%2*20,5,4,"#fff")).join(""),"cébette en rondelles")]];
 
 // [titre, texte, secondes, dessin]
 const steps=()=>[
@@ -116,8 +116,7 @@ const steps=()=>[
 ["Ajouter ail et gingembre",`L'ail haché, et ${q("Gingembre en poudre (facultatif)")} de gingembre si tu en as.`,0,inPot(SOUP,"ail")],
 ["Ajouter le miso (facultatif)",`Dans un petit bol, délaie ${q("Miso (facultatif)")} de miso avec un peu de bouillon, puis reverse.`,0,inPot(SOUP,"miso")],
 ["Laisser mijoter","Quand de petites bulles apparaissent, lance le minuteur.",180,svg(pot(SOUP,E(110,90,3,3,"none")+E(170,85,3,3,"none"))+fire(2),"bouillon qui frémit")],
-["Ajouter l'huile de sésame",`Verse ${q("Huile de sésame")} d'huile de sésame, puis baisse le feu au minimum.`,0,inPot(SOUP,"huile",1)],
-["Chauffer la poêle",`Verse ${q("Huile neutre")} d'huile neutre, feu fort.`,0,svg(pan(E(130,95,30,9,"#f1d560"))+fire(3),"poêle huilée")],
+["Chauffer la poêle","Poêle antiadhésive, sans huile, feu moyen-fort. Une noix de beurre si tu en as. Si ça accroche, ajoute une cuillère d'eau.",0,svg(pan("")+fire(3),"poêle vide qui chauffe")],
 ["Poser le poulet","Lamelles à plat, sans les empiler. Ne les bouge plus.",120,svg(pan(strips(CHICK))+fire(3),"poulet dans la poêle")],
 ["Retourner le poulet","Retourne chaque lamelle une par une.",120,svg(pan(strips(GOLD))+P("M90 45q60-40 110 0M200 45l-16-2M200 45l-3-16")+fire(3),"poulet retourné")],
 ["Vérifier la cuisson","Coupe la plus grosse lamelle : blanc dedans, c'est cuit. Rose : encore 1 min.",0,svg(E(85,80,45,28,GOLD)+E(85,80,30,16,"#fbf3e6")+T(85,135,"blanc : cuit")+E(215,80,45,28,GOLD)+E(215,80,30,16,"#ee8f8f")+T(215,135,"rose : pas cuit"),"poulet cuit et pas cuit")],
@@ -125,7 +124,7 @@ const steps=()=>[
 ["Égoutter","Verse dans une passoire, au-dessus de l'évier.",0,svg(P("M80 70h140q-10 60-70 60T80 70z","#ccc")+[0,14,28].map(y=>P(`M100 ${60+y/3}q12-30 25 0t25 0t25 0t25 0`,"none",4).replace("currentColor",NOODLE)).join(""),"passoire")],
 ["Nouilles dans le bol","Mets les nouilles au fond.",0,bowl([0,14,28].map(y=>P(`M100 ${75+y}q12-12 25 0t25 0t25 0t25 0`,"none",4).replace("currentColor","#d9a521")).join(""))],
 ["Verser le bouillon","Avec une louche, doucement : c'est brûlant.",0,bowl(P("M80 70h140q-14 58-70 58T80 70z",SOUP,0)+P("M210 10l-45 40",undefined,6)+E(155,55,20,12,SOUP))],
-["Décorer","Poulet, œuf coupé en deux dans la longueur, oignons verts, sésame, piment, nori.",0,svg(E(150,75,72,68,"#fff")+E(150,75,62,58,SOUP)+[130,148,166].map(x=>E(x,40,8,18,GOLD)).join("")+E(120,95,17,22,EGG)+E(120,95,9,11,YOLK)+[172,185,178].map((x,i)=>E(x,92+i*9,7,5,GREEN)).join("")+`<rect x="185" y="35" width="26" height="36" fill="#2f4a35" transform="rotate(20 198 53)"/>`+T(45,40,"poulet")+P("M70 36h52",undefined,1)+T(40,110,"œuf")+P("M58 106h45",undefined,1)+T(262,115,"oignons")+P("M195 105l40 5",undefined,1)+T(260,35,"nori")+P("M210 45l32-12",undefined,1),"bol vu de dessus")]];
+["Décorer","Poulet, œuf coupé en deux dans la longueur, cébettes, sésame, piment, nori.",0,svg(E(150,75,72,68,"#fff")+E(150,75,62,58,SOUP)+[130,148,166].map(x=>E(x,40,8,18,GOLD)).join("")+E(120,95,17,22,EGG)+E(120,95,9,11,YOLK)+[172,185,178].map((x,i)=>E(x,92+i*9,7,5,GREEN)).join("")+`<rect x="185" y="35" width="26" height="36" fill="#2f4a35" transform="rotate(20 198 53)"/>`+T(45,40,"poulet")+P("M70 36h52",undefined,1)+T(40,110,"œuf")+P("M58 106h45",undefined,1)+T(262,115,"cébettes")+P("M195 105l40 5",undefined,1)+T(260,35,"nori")+P("M210 45l32-12",undefined,1),"bol vu de dessus")]];
 let s={n:2,tab:0,have:{},prep:{},end:{}};
 try{Object.assign(s,JSON.parse(localStorage.ramen5))}catch{}
 const $=id=>document.getElementById(id);
@@ -140,8 +139,8 @@ function render(){
  if(s.tab==0){
   const todo=shop.slice(0,-1).flatMap(x=>x[1]).filter(x=>!s.have[x[0]]).length;
   const row=([name,icon,...from])=>{const l=from.map(n=>all.find(a=>a[0]==n)),total=l.reduce((t,x)=>t+x[1],0)*s.n/2;
-   return `<label class="item shop"><input type="checkbox" data-g="have" data-k="${name}" ${s.have[name]?"checked":""}>${box(icons[icon])}<span class="txt">${name}</span><b>${total.toLocaleString("fr")} ${l[0][2]}</b></label>`};
-  $("view").innerHTML=`<p class="count">${todo?`Encore <b>${todo}</b> à acheter`:"Tu as tout"}</p><p class="muted">Coche ce que tu as.</p>`+shop.map(([t,l])=>`<h2>${t}</h2>`+l.map(row).join("")).join("")+`<p><button data-reset>Tout décocher</button></p>`;
+   return `<label class="item shop"><input type="checkbox" data-g="have" data-k="${name}" ${s.have[name]?"checked":""}>${box(icons[icon])}<span class="txt">${name}</span><b>${total.toLocaleString("fr")} ${l[0][2]}</b><a class="info" target="_blank" rel="noopener" aria-label="Voir des photos de ${name}" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(name)}">i</a></label>`};
+  $("view").innerHTML=`<p class="count">${todo?`Encore <b>${todo}</b> à acheter`:"Tu as tout"}</p><p class="muted">Coche ce que tu as. Touche « i » pour voir des photos.</p>`+shop.map(([t,l])=>`<h2>${t}</h2>`+l.map(row).join("")).join("")+`<p><button data-reset>Tout décocher</button></p>`;
  }else if(s.tab==1){
   $("view").innerHTML="<h2>À préparer avant de cuisiner</h2>"+prep().map(([t,d,art],i)=>`<div class="step"><h2 style="margin-top:0">${i+1}. ${t}</h2>${art}<p>${d}</p>${check("prep",i,"C'est fait")}</div>`).join("");
  }else{
